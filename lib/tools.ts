@@ -3,6 +3,8 @@ import type { CompressionOptions } from "@/types/image";
 export interface Tool {
   slug: string;
   title: string;
+  /** For the footer, where a heading already says these are tools. */
+  shortName: string;
   intro: string;
   meta: { title: string; description: string };
   settings: Partial<CompressionOptions>;
@@ -22,6 +24,7 @@ const updated = "2026-12-31";
 export const TOOLS: Tool[] = [
   {
     slug: "compress-image-for-website",
+    shortName: "Website images",
     title: "Compress images for a website",
     intro: "Set to WebP, 1600 px wide.",
     meta: {
@@ -52,6 +55,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: "compress-product-photos",
+    shortName: "Product photos",
     title: "Compress product photos",
     intro: "Set to WebP, 2048 px wide.",
     meta: {
@@ -82,6 +86,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: "compress-image-to-100kb",
+    shortName: "Under 100 KB",
     title: "Compress an image to 100 KB",
     intro: "Set to JPEG, 1200 px wide, under 100 KB.",
     meta: {
@@ -112,6 +117,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: "compress-jpeg",
+    shortName: "JPEG",
     title: "Compress JPEG images",
     intro: "Set to JPEG, quality 80.",
     meta: {
@@ -142,6 +148,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: "compress-png",
+    shortName: "PNG",
     title: "Compress PNG images",
     intro: "Set to PNG, quality 80.",
     meta: {
@@ -171,6 +178,7 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: "convert-to-webp",
+    shortName: "WebP",
     title: "Convert images to WebP",
     intro: "Set to WebP, quality 80.",
     meta: {

@@ -7,10 +7,11 @@ const link = "transition-colors hover:text-ink";
 export default function Footer() {
   return (
     <footer className="sticky top-[100vh] mx-auto max-w-[1400px] px-4 pt-20 pb-8 text-sm text-muted sm:px-6">
-      <nav aria-label="Tools" className="mb-6 flex flex-wrap gap-x-6 gap-y-3">
+      <nav aria-labelledby="footer-tools" className="mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-3">
+        <h2 id="footer-tools" className="font-medium text-ink max-sm:w-full">Tools</h2>
         {TOOLS.map((tool) => (
           <Link key={tool.slug} href={`/${tool.slug}`} className={link}>
-            {tool.title}
+            {tool.shortName}
           </Link>
         ))}
       </nav>
