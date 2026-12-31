@@ -18,7 +18,7 @@ export default function Footer() {
       <div className="flex flex-col justify-between gap-4 border-t border-line pt-6 sm:flex-row">
       <p>
         Built by{" "}
-        <a href="https://github.com/avinashh10x" className="text-ink underline underline-offset-4">
+        <a href="https://x.com/avinashh10x" className="text-ink underline underline-offset-4">
           Avi
         </a>
       </p>
