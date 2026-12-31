@@ -16,6 +16,7 @@ export async function compressImage(
 ): Promise<CompressedImage> {
   const settings = {
     format: options.format,
+    mode: options.mode === "auto" ? "auto" : undefined,
     quality: options.quality,
     width: options.width,
     height: options.height,
@@ -52,12 +53,15 @@ export async function compressImage(
     throw new Error(body?.error ?? "Something went wrong on our side. Please try again.");
   }
 
+  const quality = Number(response.headers.get("X-Quality"));
+
   return {
     blob: await response.blob(),
     width: Number(response.headers.get("X-Output-Width")),
     height: Number(response.headers.get("X-Output-Height")),
     targetMet: response.headers.get("X-Target-Met") !== "false",
     resized: response.headers.get("X-Resized") === "true",
+    quality: quality >= 1 && quality <= 100 ? quality : undefined,
   };
 }
 

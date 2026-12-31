@@ -1,4 +1,4 @@
-import type { CompressionOptions, ImageFormat } from "@/types/image";
+import type { CompressionOptions, CompressionResult, ImageFormat } from "@/types/image";
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${Math.round(bytes)} B`;
@@ -19,8 +19,13 @@ export function targetBytes(options: CompressionOptions): number | undefined {
 }
 
 export function settingsKey(o: CompressionOptions): string {
-  const amount = o.mode === "target" ? `t${targetBytes(o)}` : `q${o.quality}`;
+  const amount = o.mode === "auto" ? "auto" : o.mode === "target" ? `t${targetBytes(o)}` : `q${o.quality}`;
   return [o.format, amount, o.width ?? "", o.height ?? "", o.maintainAspectRatio].join("|");
+}
+
+/** The quality Auto settled on. Nothing for other modes, or when the original was handed back. */
+export function pickedQuality(result?: Omit<CompressionResult, "url">): number | undefined {
+  return result?.mode === "auto" && !result.keptOriginal ? result.quality : undefined;
 }
 
 export function downloadName(originalName: string, format: ImageFormat): string {

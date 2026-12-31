@@ -14,7 +14,7 @@ const ROWS: [string, string, string, string, string][] = [
   ["Images at once", "100", "20", "30", "1"],
   ["Size limit", "20 MB each", "5 MB each", "200 MB per task", "-"],
   ["Set a maximum file size", "Yes", "-", "-", "No"],
-  ["Choose the quality", "Yes", "Automatic", "Automatic", "Yes"],
+  ["Choose the quality", "Yes, or automatic", "Automatic", "Automatic", "Yes"],
   ["Compare before and after", "Yes", "Yes", "-", "Yes"],
   ["Ad-free", "Yes", "Paid plans", "Paid plans", "-"],
   ["Open source", "Yes", "-", "-", "Yes"],

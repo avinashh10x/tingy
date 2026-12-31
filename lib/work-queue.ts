@@ -26,7 +26,7 @@ interface QueueOptions<T> {
 export function runQueue<T>(
   jobs: T[],
   work: (job: T) => Promise<void>,
-  { signal, start = 2, max = 6, attempts = 6, onPause, onGiveUp }: QueueOptions<T>,
+  { signal, start = 2, max = 6, attempts = 10, onPause, onGiveUp }: QueueOptions<T>,
 ): Promise<void> {
   const waiting = jobs.map((job) => ({ job, tries: 0 }));
   let lanes = Math.min(start, max);

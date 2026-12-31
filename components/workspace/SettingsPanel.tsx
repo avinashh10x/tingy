@@ -19,6 +19,7 @@ const FORMATS: { value: ImageFormat; label: string; hint: string }[] = [
 ];
 
 const MODES: { value: CompressionMode; label: string }[] = [
+  { value: "auto", label: "Auto" },
   { value: "quality", label: "Quality" },
   { value: "target", label: "Max file size" },
 ];
@@ -28,6 +29,8 @@ const UNITS: { value: SizeUnit; label: string }[] = [
   { value: "MB", label: "MB" },
 ];
 
+const MIN_QUALITY = 10;
+
 function qualityWord(format: ImageFormat, quality: number) {
   if (format === "png" && quality >= 90) return "Lossless";
   if (quality >= 90) return "Near original";
@@ -36,14 +39,28 @@ function qualityWord(format: ImageFormat, quality: number) {
   return "Low";
 }
 
+function modeHint({ mode, format }: CompressionOptions) {
+  if (mode === "auto") {
+    return "Tingy tests each image and picks its quality. It takes a little longer, and WebP files can come out larger than at quality 82.";
+  }
+  if (mode === "target") return "Tingy finds the best quality that fits under your limit.";
+  return format === "png"
+    ? "Lower quality makes smaller files. For PNG, 90 or more keeps every colour."
+    : "Lower quality makes smaller files. 80 looks right for most photos.";
+}
+
 interface SettingsPanelProps {
   options: CompressionOptions;
+  /** What Auto picked for the image on screen. The slider starts there. */
+  autoQuality?: number;
   onChange: (options: CompressionOptions) => void;
 }
 
-export function SettingsPanel({ options, onChange }: SettingsPanelProps) {
+export function SettingsPanel({ options, autoQuality, onChange }: SettingsPanelProps) {
   const preset = findPreset(options);
   const set = (change: Partial<CompressionOptions>) => onChange({ ...options, ...change });
+  const setMode = (mode: CompressionMode) =>
+    set(options.mode === "auto" && mode === "quality" && autoQuality ? { mode, quality: Math.max(MIN_QUALITY, autoQuality) } : { mode });
 
   return (
     <div className="flex flex-col gap-5 p-4 lg:min-h-0 lg:overflow-y-auto short:gap-3 short:p-3">
@@ -70,17 +87,8 @@ export function SettingsPanel({ options, onChange }: SettingsPanelProps) {
         <Segmented label="Format" value={options.format} options={FORMATS} onChange={(format) => set({ format })} />
       </Group>
 
-      <Group
-        title="Compress by"
-        hint={
-          options.mode === "quality"
-            ? options.format === "png"
-              ? "Lower quality makes smaller files. For PNG, 90 or more keeps every colour."
-              : "Lower quality makes smaller files. 80 looks right for most photos."
-            : "Tingy finds the best quality that fits under your limit."
-        }
-      >
-        <Segmented label="Compress by" value={options.mode} options={MODES} onChange={(mode) => set({ mode })} />
+      <Group title="Compress by" hint={modeHint(options)}>
+        <Segmented label="Compress by" value={options.mode} options={MODES} onChange={setMode} />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={options.mode}
@@ -90,13 +98,15 @@ export function SettingsPanel({ options, onChange }: SettingsPanelProps) {
             transition={{ duration: 0.12 }}
             className="flex h-13 flex-col justify-center pt-1.5"
           >
-            {options.mode === "quality" ? (
+            {options.mode === "auto" ? (
+              <p className="text-sm text-muted">Keeps the smallest file that still looks the same.</p>
+            ) : options.mode === "quality" ? (
               <>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted">{qualityWord(options.format, options.quality)}</span>
                   <span className="font-medium tabular-nums">{options.quality}</span>
                 </div>
-                <Slider label="Quality" value={options.quality} min={10} max={100} onChange={(quality) => set({ quality })} />
+                <Slider label="Quality" value={options.quality} min={MIN_QUALITY} max={100} onChange={(quality) => set({ quality })} />
               </>
             ) : (
               <div className="flex items-center gap-2">

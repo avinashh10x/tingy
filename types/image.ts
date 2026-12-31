@@ -1,6 +1,7 @@
 export type ImageFormat = "jpeg" | "png" | "webp" | "avif";
 export type SizeUnit = "KB" | "MB";
-export type CompressionMode = "quality" | "target";
+/** "auto" lets the server find the lowest quality that still looks like the original. */
+export type CompressionMode = "auto" | "quality" | "target";
 
 export interface CompressionOptions {
   format: ImageFormat;
@@ -20,6 +21,8 @@ export interface CompressedImage {
   /** False when a maximum file size was asked for and could not be reached. */
   targetMet: boolean;
   resized: boolean;
+  /** The quality the server used, from 1 to 100. Missing on results saved before it was reported. */
+  quality?: number;
 }
 
 export interface CompressionResult extends CompressedImage {
@@ -27,6 +30,8 @@ export interface CompressionResult extends CompressedImage {
   format: ImageFormat;
   /** The re-encoded file was no smaller, so the original is handed back. */
   keptOriginal: boolean;
+  /** How it was compressed. Missing on older saved results. */
+  mode?: CompressionMode;
   /** Identifies the settings that produced this result. */
   settingsKey: string;
 }
