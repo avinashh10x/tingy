@@ -8,9 +8,9 @@
 [![License: MIT](https://img.shields.io/github/license/avinashh10x/tingy)](LICENSE)
 [![Issues](https://img.shields.io/github/issues/avinashh10x/tingy)](https://github.com/avinashh10x/tingy/issues)
 
-[![Tingy compressing seven photos from 9.54 MB to 697 KB](docs/demo.webp)](docs/demo.mp4)
+![Tingy compressing seven photos from 9.54 MB to 697 KB](docs/demo.webp)
 
-[Watch the video with sound](docs/demo.mp4) (18 seconds)
+[Download the video with sound](docs/demo.mp4?raw=true) (18 seconds, 0.8 MB)
 
 ## The same photo, 99% smaller
 
