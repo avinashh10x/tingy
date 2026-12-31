@@ -1,0 +1,23 @@
+name: Bug report
+description: Something in Tingy doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Include what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Add a 6 MB JPG
+        2. Choose AVIF
+        3. Press Compress
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on an Android phone

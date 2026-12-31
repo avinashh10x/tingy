@@ -1,0 +1,48 @@
+/* Block pressed between two plates */
+.ld-press { display: grid; height: 72px; width: 56px; align-content: space-between; justify-items: center; }
+.ld-press i { height: 6px; width: 56px; border-radius: 3px; background: var(--ink); animation: ld-plate 1s ease-in-out infinite alternate; }
+.ld-press i:last-child { animation-name: ld-plate-up; }
+.ld-press b { height: 44px; width: 36px; border-radius: 6px; background: var(--data); animation: ld-block 1s ease-in-out infinite alternate; }
+@keyframes ld-plate { to { transform: translateY(15px); } }
+@keyframes ld-plate-up { to { transform: translateY(-15px); } }
+@keyframes ld-block { to { transform: scale(1.35, 0.4); } }
+
+/* Pixels shrinking in a diagonal wave */
+.ld-pixels { display: grid; grid-template-columns: repeat(4, 14px); gap: 4px; }
+.ld-pixels i { height: 14px; border-radius: 3px; background: var(--data); animation: ld-pixel 0.9s ease-in-out infinite alternate; }
+@keyframes ld-pixel { to { transform: scale(0.3); } }
+
+/* Lines getting shorter one after another */
+.ld-stack { display: grid; width: 68px; gap: 7px; }
+.ld-stack i { height: 10px; border-radius: 5px; background: var(--data); transform-origin: left; animation: ld-line 1s var(--ease-out) infinite alternate; }
+.ld-stack i:nth-child(2) { animation-delay: 0.1s; }
+.ld-stack i:nth-child(3) { animation-delay: 0.2s; }
+.ld-stack i:nth-child(4) { animation-delay: 0.3s; }
+@keyframes ld-line { to { transform: scaleX(0.28); } }
+
+/* A sheet folded in half, then in half again */
+.ld-fold { width: 64px; height: 64px; border-radius: 8px; background: var(--line); }
+.ld-fold i { display: block; height: 100%; border-radius: 8px; background: var(--data); transform-origin: top left; animation: ld-fold 1.6s var(--ease-out) infinite alternate; }
+@keyframes ld-fold {
+  0%, 10% { transform: scale(1); }
+  45%, 55% { transform: scale(1, 0.5); }
+  90%, 100% { transform: scale(0.5); }
+}
+
+/* The Tingy star pulling itself together */
+.ld-star { width: 80px; fill: var(--data); animation: ld-star 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes ld-star {
+  50% { transform: rotate(90deg) scale(0.5); }
+  100% { transform: rotate(180deg); }
+}
+
+/* Frames closing in on the centre */
+.ld-frames { position: relative; width: 72px; height: 72px; }
+.ld-frames i { position: absolute; inset: 0; border: 4px solid var(--data); border-radius: 14px; animation: ld-frame 1.5s linear infinite; }
+.ld-frames i:nth-child(2) { animation-delay: -0.5s; }
+.ld-frames i:nth-child(3) { animation-delay: -1s; }
+@keyframes ld-frame {
+  0% { transform: scale(1); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: scale(0.12); opacity: 1; }
+}

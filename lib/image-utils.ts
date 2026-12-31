@@ -1,82 +1,67 @@
-/**
- * Image utility functions for validation, formatting, and size calculations
- */
+import type { CompressionOptions, ImageFormat } from "@/types/image";
 
-export const ALLOWED_FORMATS = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
-export const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB in bytes
-
-export type ImageFormat = 'jpeg' | 'jpg' | 'png' | 'webp' | 'avif';
-
-/**
- * Validates if a file is an allowed image format
- */
-export function isValidImageType(file: File): boolean {
-  return ALLOWED_FORMATS.includes(file.type as typeof ALLOWED_FORMATS[number]);
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const kb = bytes / 1024;
+  if (kb < 1000) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
 }
 
-/**
- * Validates if a file is within the size limit
- */
-export function isValidFileSize(file: File): boolean {
-  return file.size <= MAX_FILE_SIZE;
+export function savingsPercent(original: number, compressed: number): number {
+  if (original <= 0) return 0;
+  return Math.round(((original - compressed) / original) * 100);
 }
 
-/**
- * Formats bytes to human-readable size
- */
-export function formatBytes(bytes: number, decimals: number = 2): string {
-  if (bytes === 0) return '0 Bytes';
-
-  const k = 1024;
-  const dm = decimals < 0 ? 0 : decimals;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+export function targetBytes(options: CompressionOptions): number | undefined {
+  if (options.mode !== "target" || !options.targetSize) return undefined;
+  const unit = options.targetSizeUnit === "MB" ? 1024 * 1024 : 1024;
+  return Math.max(1024, Math.round(options.targetSize * unit));
 }
 
-/**
- * Calculates the percentage reduction between two sizes
- */
-export function calculateSavings(originalSize: number, compressedSize: number): number {
-  if (originalSize === 0) return 0;
-  return Math.round(((originalSize - compressedSize) / originalSize) * 100);
+export function settingsKey(o: CompressionOptions): string {
+  const amount = o.mode === "target" ? `t${targetBytes(o)}` : `q${o.quality}`;
+  return [o.format, amount, o.width ?? "", o.height ?? "", o.maintainAspectRatio].join("|");
 }
 
-/**
- * Gets the mime type for a given format
- */
-export function getMimeType(format: ImageFormat): string {
-  const mimeTypes: Record<ImageFormat, string> = {
-    jpeg: 'image/jpeg',
-    jpg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    avif: 'image/avif',
-  };
-  return mimeTypes[format];
+export function downloadName(originalName: string, format: ImageFormat): string {
+  const base = originalName
+    .replace(/\.[^/.]+$/, "")
+    .replace(/[\\/:*?"<>|]/g, "_")
+    .trim();
+  return `${base || "image"}-tingy.${format === "jpeg" ? "jpg" : format}`;
 }
 
-/**
- * Validates image dimensions
- */
-export function validateDimensions(width?: number, height?: number): { valid: boolean; error?: string } {
-  if (width !== undefined && (width <= 0 || width > 10000)) {
-    return { valid: false, error: 'Width must be between 1 and 10000 pixels' };
-  }
-  if (height !== undefined && (height <= 0 || height > 10000)) {
-    return { valid: false, error: 'Height must be between 1 and 10000 pixels' };
-  }
-  return { valid: true };
+/** Two photos can share a name. Without this, one would overwrite the other in a ZIP. */
+export function uniqueNames(names: string[]): string[] {
+  const used = new Set<string>();
+  return names.map((name) => {
+    const dot = name.lastIndexOf(".");
+    let candidate = name;
+    for (let n = 2; used.has(candidate.toLowerCase()); n++) {
+      candidate = `${name.slice(0, dot)} (${n})${name.slice(dot)}`;
+    }
+    used.add(candidate.toLowerCase());
+    return candidate;
+  });
 }
 
-/**
- * Creates a safe filename for download
- */
-export function createDownloadFilename(originalName: string, format: ImageFormat): string {
-  const nameWithoutExt = originalName.replace(/\.[^/.]+$/, '');
-  const sanitized = nameWithoutExt.replace(/[^a-z0-9_-]/gi, '_');
-  const extension = format === 'jpg' ? 'jpeg' : format;
-  return `${sanitized}_compressed.${extension}`;
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Downloads one file as it is, or several as a ZIP. */
+export async function saveAll(done: { file: File; result: { blob: Blob; format: ImageFormat } }[]) {
+  const names = uniqueNames(done.map((d) => downloadName(d.file.name, d.result.format)));
+  if (done.length === 1) return saveBlob(done[0].result.blob, names[0]);
+  const { default: JSZip } = await import("jszip");
+  const zip = new JSZip();
+  done.forEach((d, i) => zip.file(names[i], d.result.blob));
+  saveBlob(await zip.generateAsync({ type: "blob" }), "tingy-images.zip");
 }

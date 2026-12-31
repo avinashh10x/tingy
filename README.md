@@ -1,18 +1,23 @@
 # Tingy – Smart Image Compressor
 
-Tingy is a free online image compression tool designed to efficiently reduce image file sizes without compromising visual quality. It supports multiple formats and offers intelligent presets for various use cases including web, social media, email, and print workflows.
+[![Stars](https://img.shields.io/github/stars/avinashh10x/tingy)](https://github.com/avinashh10x/tingy/stargazers)
+[![License: MIT](https://img.shields.io/github/license/avinashh10x/tingy)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/avinashh10x/tingy)](https://github.com/avinashh10x/tingy/issues)
+
+Tingy is a free online image compression tool that makes JPG, PNG, WebP and AVIF files smaller and lets you compare every result with its original.
 
 ## Features
 
 - Supports JPG, PNG, WEBP, and AVIF image formats  
-- Compresses images up to 20MB  
-- Six optimized compression presets (Web, Social, Email, Print, Maximum, Custom)  
+- Up to 100 images at a time, 20MB each  
+- Presets for web, social, email, print and smallest size  
 - Interactive before/after comparison slider  
 - Optional image resizing with aspect ratio locking  
-- Target file size capability  
-- Light and dark mode support  
+- Maximum file size mode  
+- Rate limit per visitor (`RATE_LIMIT_PER_MINUTE`)  
+- Light mode by default, with a dark mode  
 - Fully responsive design  
-- Secure processing with no image storage  
+- Images are compressed on the server and not kept  
 - Completely free to use
 
 ## Tech Stack
@@ -20,9 +25,9 @@ Tingy is a free online image compression tool designed to efficiently reduce ima
 - **Framework:** Next.js 16 (App Router)  
 - **Language:** TypeScript  
 - **Styling:** Tailwind CSS v4  
-- **UI Components:** shadcn/ui  
+- **UI:** Radix slider and custom components  
 - **Image Processing:** Sharp (libvips)  
-- **Animations:** Framer Motion  
+- **Animations:** Motion  
 - **Notifications:** Sonner  
 
 ## Live Demo
@@ -38,14 +43,14 @@ Follow the steps below to install and run the project locally.
 
 ### Prerequisites
 Ensure the following are installed:
-- Node.js (LTS recommended)
+- Node.js 22.18 or newer
 - npm, pnpm, or yarn
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/tingy.git
+git clone https://github.com/avinashh10x/tingy.git
 
 # Navigate into the project directory
 cd tingy
@@ -74,6 +79,14 @@ Open your browser and navigate to:
 http://localhost:3000
 ```
 
+### Checks
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+```
+
 ### Build for Production
 
 ```bash
@@ -85,7 +98,11 @@ npm start
 
 ## Contributions
 
-Contributions, feature requests, and suggestions are welcome. Please open an issue or submit a pull request if you would like to contribute.
+Contributions, feature requests, and suggestions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+
+## License
+
+[MIT](LICENSE)
 
 ---
 
