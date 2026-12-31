@@ -1,41 +1,81 @@
-import React from "react";
-import Link from "next/link";
+import { Star } from "lucide-react";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { TextPage, TextSection, textLink } from "@/components/TextPage";
+import { ButtonLink } from "@/components/ui/button-link";
+import { formatCount, getRepoStats, REPO_URL as REPO } from "@/lib/github";
+import { pageMetadata } from "@/lib/seo";
 
-export default function OpenSourcePage() {
+export const metadata = pageMetadata({
+  title: "Open source image compressor | Tingy",
+  description:
+    "Tingy is an open source image compressor built with Next.js and Sharp, under the MIT License. Read the code, run it yourself or send a fix.",
+  path: "/open-source",
+});
+
+export default async function OpenSourcePage() {
+  const stats = await getRepoStats();
+  const facts = [
+    ...(stats
+      ? [
+          { value: formatCount(stats.stars), label: stats.stars === 1 ? "star" : "stars", href: `${REPO}/stargazers` },
+          { value: formatCount(stats.forks), label: stats.forks === 1 ? "fork" : "forks", href: `${REPO}/forks` },
+          { value: formatCount(stats.openIssues), label: "open issues and PRs", href: `${REPO}/issues` },
+        ]
+      : []),
+    { value: "MIT", label: "license", href: `${REPO}/blob/master/LICENSE` },
+  ];
+
   return (
-    <main className="max-w-7xl min-h-screen mx-auto py-12 px-8">
-      <h1 className="text-4xl font-bold mb-10">Open Source & Contribute</h1>
-
-      <section className="mb-6">
-        <h2 className="text-lg font-medium">Open source statement</h2>
-        <p className="mt-2 text-muted-foreground">
-          Tingy is open-source to encourage transparency, learning, and
-          contributions. You can review the code, suggest improvements, or
-          submit changes via  <Link href="https://github.com/avinashh10x/tingy" className="underline hover:text-primary"> GitHub. </Link>
-          
-        </p>
-      </section>
-
-
-      <section className="mb-6">
-        <h2 className="text-lg font-medium">How you can help</h2>
-        <ul className="list-disc list-inside mt-2 space-y-1 text-muted-foreground">
-          <li>Improve the UI and accessibility.</li>
-          <li>Enhance performance and loading times.</li>
-          <li>Contribute code or features.</li>
-          <li>Add support for more image formats or optimizations.</li>
-          <li>Report bugs or performance issues.</li>
-          <li>Improve documentation and examples.</li>
+    <TextPage title="Open source" intro="All of Tingy's code is public. Check it, learn from it or help improve it.">
+      <Breadcrumbs name="Open source" path="/open-source" />
+      <TextSection title="On GitHub">
+        <ul className="flex flex-wrap gap-x-10 gap-y-4">
+          {facts.map((fact) => (
+            <li key={fact.label}>
+              <a href={fact.href} className="group block">
+                <span className="block text-[28px] leading-tight font-medium tracking-tight tabular-nums">
+                  {fact.value}
+                </span>
+                <span className="text-sm text-muted transition-colors group-hover:text-ink">{fact.label}</span>
+              </a>
+            </li>
+          ))}
         </ul>
-      </section>
-
-      <section>
-        <h2 className="text-lg font-medium">Branding note</h2>
-        <p className="mt-2 text-muted-foreground">
-          The code is open-source, but the Tingy name and branding are not
-          licensed for reuse without permission.
+        <ButtonLink href={REPO} className="group mt-2 gap-2">
+          <Star
+            aria-hidden="true"
+            className="size-4 transition duration-300 ease-(--ease-out) group-hover:rotate-72 group-hover:fill-current"
+          />
+          Star on GitHub
+        </ButtonLink>
+      </TextSection>
+      <TextSection title="Run it yourself">
+        <pre
+          tabIndex={0}
+          role="region"
+          aria-label="Install commands"
+          className="overflow-x-auto rounded-xl bg-surface p-5 font-mono text-[15px] leading-7"
+        >
+          <code>{`git clone ${REPO}.git\ncd tingy\nnpm install\nnpm run dev`}</code>
+        </pre>
+        <p className="text-muted">You need Node.js 22.18 or newer.</p>
+      </TextSection>
+      <TextSection title="Help out">
+        <p>
+          Found a bug or missing a format?{" "}
+          <a href={`${REPO}/issues/new/choose`} className={textLink}>
+            Open an issue
+          </a>
+          . Want to change the code? Read the{" "}
+          <a href={`${REPO}/blob/master/CONTRIBUTING.md`} className={textLink}>
+            contributing guide
+          </a>
+          .
         </p>
-      </section>
-    </main>
+      </TextSection>
+      <TextSection title="The name">
+        <p>The code is free to reuse. Please ask before using the Tingy name or logo.</p>
+      </TextSection>
+    </TextPage>
   );
 }

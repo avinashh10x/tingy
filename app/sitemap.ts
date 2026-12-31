@@ -1,32 +1,16 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+import { TOOLS } from "@/lib/tools";
+
+// Change a date only when that page's content changes. Search engines ignore dates that always say today.
+const PAGES = [
+  { path: "", updated: "2026-12-31" },
+  ...TOOLS.map(({ slug, updated }) => ({ path: `/${slug}`, updated })),
+  { path: "/about", updated: "2026-12-31" },
+  { path: "/privacy", updated: "2026-12-31" },
+  { path: "/open-source", updated: "2026-12-31" },
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://tingy.byavi.in";
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/open-source`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-  ];
+  return PAGES.map(({ path, updated }) => ({ url: `${SITE_URL}${path}`, lastModified: updated }));
 }

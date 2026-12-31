@@ -1,69 +1,45 @@
-import type { ImageFormat } from '@/types/image';
-
-export type PresetType = 'web' | 'social' | 'email' | 'print' | 'maximum' | 'custom';
+import type { CompressionOptions, ImageFormat } from "@/types/image";
 
 export interface Preset {
+  id: string;
   name: string;
-  description: string;
+  hint: string;
   quality: number;
   format: ImageFormat;
-  maxWidth?: number;
-  expectedReduction: string;
+  width?: number;
 }
 
-export const PRESETS: Record<PresetType, Preset> = {
-  web: {
-    name: 'Web Optimized',
-    description: 'Perfect for websites - fast loading, good quality',
-    quality: 82,
-    format: 'webp',
-    maxWidth: 1920,
-    expectedReduction: '60-80%',
-  },
-  social: {
-    name: 'Social Media',
-    description: 'Optimized for Instagram, Facebook, Twitter',
-    quality: 85,
-    format: 'jpeg',
-    maxWidth: 2048,
-    expectedReduction: '50-70%',
-  },
-  email: {
-    name: 'Email Attachment',
-    description: 'Small file size for email sending',
-    quality: 75,
-    format: 'jpeg',
-    maxWidth: 1200,
-    expectedReduction: '70-85%',
-  },
-  print: {
-    name: 'Print Quality',
-    description: 'High quality for printing',
-    quality: 95,
-    format: 'jpeg',
-    expectedReduction: '20-40%',
-  },
-  maximum: {
-    name: 'Maximum Compression',
-    description: 'Smallest file size possible',
-    quality: 60,
-    format: 'webp',
-    maxWidth: 1600,
-    expectedReduction: '80-90%',
-  },
-  custom: {
-    name: 'Custom Settings',
-    description: 'Manual control over all settings',
-    quality: 80,
-    format: 'jpeg',
-    expectedReduction: 'Varies',
-  },
+export const PRESETS: Preset[] = [
+  { id: "web", name: "Web", hint: "WebP, original dimensions", quality: 82, format: "webp" },
+  { id: "social", name: "Social", hint: "JPEG, up to 2048 px wide", quality: 85, format: "jpeg", width: 2048 },
+  { id: "email", name: "Email", hint: "JPEG, up to 1200 px wide", quality: 75, format: "jpeg", width: 1200 },
+  { id: "print", name: "Print", hint: "JPEG at high quality", quality: 95, format: "jpeg" },
+  { id: "tiny", name: "Tiny", hint: "WebP, up to 1600 px wide", quality: 60, format: "webp", width: 1600 },
+];
+
+export const DEFAULT_OPTIONS: CompressionOptions = {
+  format: "webp",
+  mode: "quality",
+  quality: 82,
+  targetSizeUnit: "KB",
+  maintainAspectRatio: true,
 };
 
-export function getQualityLabel(quality: number): string {
-  if (quality >= 90) return 'Maximum';
-  if (quality >= 80) return 'High';
-  if (quality >= 60) return 'Medium';
-  if (quality >= 40) return 'Low';
-  return 'Minimum';
+export function applyPreset(options: CompressionOptions, preset: Preset): CompressionOptions {
+  return {
+    ...options,
+    mode: "quality",
+    quality: preset.quality,
+    format: preset.format,
+    width: preset.width,
+    height: undefined,
+    maintainAspectRatio: true,
+  };
+}
+
+export function findPreset(options: CompressionOptions): Preset | undefined {
+  if (options.mode !== "quality" || options.height || !options.maintainAspectRatio) return undefined;
+  return PRESETS.find(
+    (p) => p.quality === options.quality && p.format === options.format && p.width === options.width,
+  );
 }

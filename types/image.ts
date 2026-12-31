@@ -1,60 +1,46 @@
-/**
- * Type definitions for image processing
- */
-
-export type ImageFormat = "jpeg" | "jpg" | "png" | "webp" | "avif";
+export type ImageFormat = "jpeg" | "png" | "webp" | "avif";
 export type SizeUnit = "KB" | "MB";
+export type CompressionMode = "quality" | "target";
 
 export interface CompressionOptions {
-  quality: number; // 0-100
-  format: ImageFormat; // UNIVERSAL - applies to all compressions
+  format: ImageFormat;
+  mode: CompressionMode;
+  quality: number;
+  targetSize?: number;
+  targetSizeUnit: SizeUnit;
   width?: number;
   height?: number;
   maintainAspectRatio: boolean;
-  // Target size feature (overrides quality when enabled)
-  targetSizeEnabled?: boolean;
-  targetSize?: number; // Value in selected unit
-  targetSizeUnit?: SizeUnit;
 }
 
-export interface ImageFile {
-  file: File;
-  preview: string;
-  name: string;
-  size: number;
-  type: string;
-}
-
-export interface ProcessedImage {
+export interface CompressedImage {
   blob: Blob;
+  width: number;
+  height: number;
+  /** False when a maximum file size was asked for and could not be reached. */
+  targetMet: boolean;
+  resized: boolean;
+}
+
+export interface CompressionResult extends CompressedImage {
   url: string;
-  size: number;
   format: ImageFormat;
-  width?: number;
-  height?: number;
+  /** The re-encoded file was no smaller, so the original is handed back. */
+  keptOriginal: boolean;
+  /** Identifies the settings that produced this result. */
+  settingsKey: string;
 }
 
-export interface CompressionResult {
-  original: ImageFile;
-  processed: ProcessedImage;
-  savings: number; // percentage
-  processingTime: number; // milliseconds
-}
-
-export type CompressionStatus = "idle" | "processing" | "completed" | "error";
+export type ImageStatus = "idle" | "queued" | "processing" | "completed" | "error";
 
 export interface QueuedImage {
   id: string;
   file: File;
+  addedAt: number;
   preview: string;
-  originalSize: number;
-  status: CompressionStatus;
+  status: ImageStatus;
+  /** Upload progress from 0 to 100. Only large files report it. */
   progress: number;
   result?: CompressionResult;
   error?: string;
-}
-
-export interface ErrorResponse {
-  error: string;
-  details?: string;
 }

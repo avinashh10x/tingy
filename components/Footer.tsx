@@ -1,62 +1,34 @@
-import React from "react";
 import Link from "next/link";
+import { REPO_URL } from "@/lib/github";
+import { TOOLS } from "@/lib/tools";
 
-function Footer() {
+const link = "transition-colors hover:text-ink";
+
+export default function Footer() {
   return (
-    <footer className="mt-10  pt-8 pb-4">
-      <div className="text-center space-y-4">
-        <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary transition-colors">
-            Home
+    <footer className="sticky top-[100vh] mx-auto max-w-[1400px] px-4 pt-20 pb-8 text-sm text-muted sm:px-6">
+      <nav aria-label="Tools" className="mb-6 flex flex-wrap gap-x-6 gap-y-3">
+        {TOOLS.map((tool) => (
+          <Link key={tool.slug} href={`/${tool.slug}`} className={link}>
+            {tool.title}
           </Link>
-          <span>•</span>
-          <Link href="/about" className="hover:text-primary transition-colors">
-            About
-          </Link>
-          <span>•</span>
-          <Link
-            href="/privacy"
-            className="hover:text-primary transition-colors"
-          >
-            Privacy
-          </Link>
-          <span>•</span>
-          <Link 
-            href="/open-source"
-            className="hover:text-primary transition-colors"
-          >
-            Open Source
-          </Link>
-          <span>•</span>
-          <a
-            href="https://github.com/avinashh10x/tingy.git"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-primary transition-colors "
-          >
-            GitHub
-          </a>
-        </div>
-
-        <p className="text-sm text-muted-foreground">
-          All processing happens securely on our servers. Your images are never
-          stored.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          © {new Date().getFullYear()} made by{" "}
-          <a
-            href="https://github.com/avinashh10x"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-primary underline"
-          >
-            Avinash Kumar
-          </a>
-          .
-        </p>
+        ))}
+      </nav>
+      <div className="flex flex-col justify-between gap-4 border-t border-line pt-6 sm:flex-row">
+      <p>
+        Built by{" "}
+        <a href="https://github.com/avinashh10x" className="text-ink underline underline-offset-4">
+          Avi
+        </a>
+      </p>
+      <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
+        <Link href="/history" className={link}>History</Link>
+        <Link href="/about" className={link}>About</Link>
+        <Link href="/privacy" className={link}>Privacy</Link>
+        <Link href="/open-source" className={link}>Open source</Link>
+        <a href={REPO_URL} className={link}>GitHub</a>
+      </nav>
       </div>
     </footer>
   );
 }
-
-export default Footer;
