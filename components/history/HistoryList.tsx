@@ -9,7 +9,7 @@ import { Thumb } from "@/components/Thumb";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Hint } from "@/components/ui/hint";
-import { downloadName, formatBytes, saveAll, saveBlob, savingsPercent } from "@/lib/image-utils";
+import { downloadName, formatBytes, pickedQuality, saveAll, saveBlob, savingsPercent } from "@/lib/image-utils";
 import { forgetImages, KEEP_DAYS, loadImages, saveImages, type SavedImage } from "@/lib/saved-images";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -142,6 +142,7 @@ function Row({ image, onRemove }: { image: Done; onRemove: () => void }) {
   const router = useRouter();
   const { file, result } = image;
   const [now] = useState(() => Date.now());
+  const quality = pickedQuality(result);
   const change = savingsPercent(file.size, result.blob.size);
   const daysLeft = Math.max(1, Math.ceil(KEEP_DAYS - (now - image.addedAt) / DAY));
 
@@ -160,6 +161,7 @@ function Row({ image, onRemove }: { image: Done; onRemove: () => void }) {
         <p className="text-sm text-muted tabular-nums">
           {formatBytes(file.size)} → <span className="text-ink">{formatBytes(result.blob.size)}</span>
           {change > 0 && <span className="ml-2 font-medium whitespace-nowrap text-data">-{change}%</span>}
+          {quality && <span className="ml-2 whitespace-nowrap max-sm:hidden">{quality === 100 ? "Lossless" : `Quality ${quality}`}</span>}
         </p>
       </div>
       <span className="text-sm text-muted max-md:hidden">

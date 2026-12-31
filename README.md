@@ -38,6 +38,7 @@ Every image you compress stays in your own browser for 7 days, so you can come b
 ## Features
 
 - **Big batches.** 100 images at a time, 20 MB each. Download the finished ones while the rest run.
+- **Auto quality.** Tingy tests each image and keeps the smallest file that still looks the same.
 - **Exact limits.** Type 100 KB and Tingy finds the best quality that fits.
 - **Before and after.** Drag across any image to check the quality.
 - **Four formats.** Read and save JPG, PNG, WebP and AVIF.
@@ -51,7 +52,7 @@ Every image you compress stays in your own browser for 7 days, so you can come b
 | Images at once | **100** | 20 | 30 | 1 |
 | Size limit | 20 MB each | 5 MB each | 200 MB per task | - |
 | Set a maximum file size | Yes | - | - | No |
-| Choose the quality | Yes | Automatic | Automatic | Yes |
+| Choose the quality | Yes, or automatic | Automatic | Automatic | Yes |
 | Compare before and after | Yes | Yes | - | Yes |
 | Open source | Yes | - | - | Yes |
 | Images kept on a server | Deleted after use | Up to 48 hours | Up to 2 hours | Never uploaded |

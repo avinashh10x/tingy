@@ -37,7 +37,7 @@ export default function AboutPage() {
     >
       <Breadcrumbs name="About" path="/about" />
       <TextSection title="How it works">
-        <p>Add up to 100 images and choose a quality or a maximum file size. Compare each result, then download.</p>
+        <p>Add up to 100 images. Let Tingy pick the quality, or set a quality or a maximum file size yourself. Compare each result, then download.</p>
         <p>
           Compression runs on our server with Sharp, an open-source image library. We{" "}
           <Link href="/privacy" className={textLink}>

@@ -248,7 +248,7 @@ export function useImageCompression(startWith?: Partial<CompressionOptions>) {
         const blob = keptOriginal ? file : output.blob;
 
         if (image.result) URL.revokeObjectURL(image.result.url);
-        const result = { ...output, blob, format: options.format, keptOriginal, settingsKey: key };
+        const result = { ...output, blob, format: options.format, mode: options.mode, keptOriginal, settingsKey: key };
         patch(id, { status: "completed", result: { ...result, url: URL.createObjectURL(blob) } });
         saveImages([{ id, file, addedAt, options, result }]);
         count(image);

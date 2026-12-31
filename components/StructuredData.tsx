@@ -19,7 +19,7 @@ const graph = [
       featureList: [
         "Compress and convert JPG, PNG, WebP and AVIF",
         "Up to 100 images at a time, 20 MB each",
-        "Set a quality or a maximum file size",
+        "Automatic quality, your own quality or a maximum file size",
         "Resize images",
         "Compare the original and compressed versions",
         "Download everything as a ZIP",

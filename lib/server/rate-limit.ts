@@ -4,10 +4,8 @@ const WINDOW_MS = 60_000;
 const hits = new Map<string, number[]>();
 
 export class RateLimitError extends RequestError {
-  retryAfter: number;
   constructor(retryAfter: number) {
-    super(`Too many images at once. Try again in ${retryAfter} seconds.`, 429);
-    this.retryAfter = retryAfter;
+    super(`Too many images at once. Try again in ${retryAfter} seconds.`, 429, retryAfter);
   }
 }
 

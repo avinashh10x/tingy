@@ -4,7 +4,7 @@ import { MAX_FILE_SIZE } from "@/lib/constants/limits";
 import { assertOwnBlob, downloadBlob } from "@/lib/server/blob-source";
 import { compressBuffer } from "@/lib/server/compress-image";
 import { parseOptions, RequestError } from "@/lib/server/parse-options";
-import { clientKey, enforceRateLimit, RateLimitError } from "@/lib/server/rate-limit";
+import { clientKey, enforceRateLimit } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     if (input.length === 0) throw new RequestError("That file is empty.");
 
     const options = parseOptions(raw);
-    const { data, info, targetMet, resized } = await compressBuffer(input, options);
+    const { data, info, quality, targetMet, resized } = await compressBuffer(input, options, request.signal);
 
     return new NextResponse(new Uint8Array(data), {
       headers: {
@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
         "Cache-Control": "no-store",
         "X-Output-Width": String(info.width),
         "X-Output-Height": String(info.height),
+        "X-Quality": String(quality),
         "X-Target-Met": String(targetMet),
         "X-Resized": String(resized),
       },
@@ -68,13 +69,15 @@ export async function POST(request: NextRequest) {
 }
 
 function errorResponse(error: unknown) {
+  // The person pressed Stop or left, so nobody reads this.
+  if (error instanceof Error && error.name === "AbortError") return new NextResponse(null, { status: 499 });
   if (error instanceof RequestError) {
     return NextResponse.json(
       { error: error.message },
       {
         status: error.status,
         headers:
-          error instanceof RateLimitError ? { "Retry-After": String(error.retryAfter) } : undefined,
+          error.retryAfter ? { "Retry-After": String(error.retryAfter) } : undefined,
       },
     );
   }

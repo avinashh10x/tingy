@@ -6,6 +6,7 @@ import { useDropzone, type FileRejection } from "react-dropzone";
 import { toast } from "sonner";
 import { useImageCompression } from "@/hooks/useImageCompression";
 import { MAX_FILE_SIZE, MIME_TYPES } from "@/lib/constants/limits";
+import { pickedQuality } from "@/lib/image-utils";
 import { onSettings } from "@/lib/settings-event";
 import type { CompressionOptions } from "@/types/image";
 import { ActionBar } from "./ActionBar";
@@ -107,7 +108,11 @@ export function Workspace({ settings }: { settings?: Partial<CompressionOptions>
 
         <aside className="flex flex-col rounded-panel bg-surface lg:min-h-0 lg:overflow-hidden" aria-label="Settings">
           <h2 className="sr-only">Settings</h2>
-          <SettingsPanel options={studio.options} onChange={studio.setOptions} />
+          <SettingsPanel
+            options={studio.options}
+            autoQuality={selected?.result?.format === studio.options.format ? pickedQuality(selected.result) : undefined}
+            onChange={studio.setOptions}
+          />
           <ActionBar
               images={images}
               pendingCount={studio.pending.length}

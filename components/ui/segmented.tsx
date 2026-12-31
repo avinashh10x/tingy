@@ -49,7 +49,7 @@ export function Segmented<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative h-8 flex-1 rounded-md px-3 text-sm font-medium transition-colors",
+              "relative h-8 flex-1 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors",
               active ? "text-ink" : "text-muted hover:text-ink",
             )}
           >

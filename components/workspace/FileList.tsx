@@ -8,7 +8,7 @@ import { Thumb } from "@/components/Thumb";
 import { Button } from "@/components/ui/button";
 import { Hint } from "@/components/ui/hint";
 import { MAX_FILES } from "@/lib/constants/limits";
-import { downloadName, formatBytes, saveBlob, savingsPercent } from "@/lib/image-utils";
+import { downloadName, formatBytes, pickedQuality, saveBlob, savingsPercent } from "@/lib/image-utils";
 import { cn } from "@/lib/utils";
 import type { QueuedImage } from "@/types/image";
 
@@ -81,6 +81,7 @@ interface RowProps {
 const Row = memo(function Row({ image, selected, onSelect, onRemove, onRetry }: RowProps) {
   const { file, result, status, error } = image;
   const note = rowNote(image);
+  const quality = pickedQuality(result);
 
   return (
     <div
@@ -116,8 +117,9 @@ const Row = memo(function Row({ image, selected, onSelect, onRemove, onRetry }: 
             </span>
           )}
         </span>
-        <span className="w-12 shrink-0 text-right text-sm font-medium text-data tabular-nums">
-          {result && result.blob.size < file.size && `-${savingsPercent(file.size, result.blob.size)}%`}
+        <span className="flex w-12 shrink-0 flex-col items-end text-sm font-medium whitespace-nowrap text-data tabular-nums sm:w-16">
+          {result && result.blob.size < file.size && <span>-{savingsPercent(file.size, result.blob.size)}%</span>}
+          {quality && <span className="text-[11px] leading-4 font-normal text-muted sm:text-xs">{quality === 100 ? "Lossless" : `Quality ${quality}`}</span>}
         </span>
       </button>
 
